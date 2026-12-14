@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Exact covering radius of RM(1,2t): Parseval, bent Walsh spectrum flat at 2^t, every Boolean function within (4^t-2^t)/2 of affine, sharp (formal)",
+  "claim": "For Boolean functions on the doubled cube (Fin t -> Bool) x (Fin t -> Bool) (2t variables), affine functions a1.u xor a2.v xor c, and Walsh transform W_f(a) = sum over the cube of (-1)^(f xor a.x), the theorem BentCovering.bent_covering_exact proves for every t in one conjunction: (1) Parseval exactly: sum over all frequencies a of W_f(a)^2 = (4^t)^2 for every Boolean f. (2) Covering bound: every Boolean f has an affine function at doubled Hamming distance 2*dist + 2^t <= 4^t, i.e. dist <= 2^(2t-1) - 2^(t-1) for t >= 1. (3) The quadratic bent function f(u,v) = u.v (parity dot product) has flat Walsh spectrum exactly: W_f(a1,a2) = 2^t * (-1)^(a1.a2) for every frequency, so |W_f| = 2^t everywhere. (4) No affine function is closer to the bent function than the bound: 4^t <= 2*dist(bent, affine) + 2^t for every affine function, and (5) the bound is attained (frequency zero, constant false). (6) The affine codewords are exactly the Boolean restrictions of the pinned leanVM verifier's linear forms: aff a c p embedded in E = GF(2^128) by LeanVM.Protocol.Verifier.eOfNat equals LeanVM.Protocol.Verifier.dot of the Boolean coordinate lists of a and p with a constant coordinate (Statement.Verifier.Multilinear), so the RM(1,2t) code whose covering radius is computed is the degree-one multilinear code of the WHIR verifier layer itself, not an abstract analogue. Hence the covering radius of the degree-one multilinear Reed-Muller code RM(1,2t) is exactly (4^t - 2^t)/2, bent functions are farthest from the affine code, and the maximum nonlinearity of a 2t-variable Boolean function is exact. This is the exact proximity frontier to the degree-one multilinear subcode underlying WHIR multilinear-extension and linearity-testing arguments: no Boolean function is farther than the bound from affine, and the quadratic bent witness shows the proximity parameter cannot be improved.",
+  "novelty": "Coverage search 2026-12-14: all 1706 verified-ethereum PR titles and bodies searched for bent, nonlinearity, covering radius, Reed-Muller, Walsh spectrum, affine approximation: zero hits except open #956 (Walsh character orthogonality only: multiplicativity and orthogonality of chi, no Parseval for arbitrary f, no distance-to-affine law, no bent spectrum, no covering bound). GitHub code search on the research branch: bent 0, nonlinearity 0, covering radius 0, so no credited record states it. Pinned LeanVM sources contain no bent/Walsh/covering-radius theorem. Open #1555 gives minimum distance and size of the degree-r multilinear subcode over a field, not the covering radius / maximum distance to the degree-one code; open #1598 is the MacWilliams identity for binary linear codes, which does not evaluate the RM(1,2t) covering radius or the bent spectrum. No credited record identifies the RM(1,2t) affine codewords with the pinned verifier's dot linear forms over GF(2^128); that identification is proved here directly over the imported Statement.Verifier.Multilinear definitions (dot, eOfNat). The proof here is Parseval via character orthogonality plus the exact bent Walsh computation by summing out one block of variables; no record's theorem is used, so the bundle has no dependencies; the only upstream declarations used are the pinned dot/eOfNat definitions themselves.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/956",
+      "relationship": "Open: Walsh character multiplicativity and orthogonality on the hypercube. Supplies the same character as a definition-level object; states no Parseval identity for arbitrary Boolean f, no affine-distance law, no bent spectrum and no covering radius. Not used as a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1555",
+      "relationship": "Open: exact minimum distance 2^(m-r) and size of the WHIR multilinear degree-r subcode over a finite field. Minimum distance, not covering radius; field-valued codewords, not Boolean nonlinearity or bent functions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1598",
+      "relationship": "Open: MacWilliams identity for binary linear codes. Weight-enumerator transform; does not compute the RM(1,2t) covering radius or any bent Walsh spectrum."
+    },
+    {
+      "reference": "https://en.wikipedia.org/wiki/Bent_function",
+      "relationship": "Classical background: Rothaus bent functions, flat Walsh spectrum and maximum nonlinearity. The exact covering-radius conjunction formalized here (Parseval, bound, flat spectrum, sharpness in doubled-distance form for all t) is proved from scratch in Lean."
+    }
+  ],
+  "research_direction": "RM(1,2t) covering radius and bent spectrum; affine codewords as pinned leanVM verifier dot forms (WHIR multilinear layer)",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Parseval averaging forces a Walsh coefficient of magnitude at least 2^t, giving the covering bound through the exact distance-Walsh identity 4^t - 2*dist = sgn(c)*W_f(a); the quadratic bent function u.v has every Walsh coefficient exactly +-2^t by summing out the second block of variables, so the bound is sharp. Novelty checked against all verified-ethereum PR titles/bodies, research-branch code search, credited artifact filenames, and the pinned LeanVM sources. Search limits: GitHub search indexes PR titles/bodies and code text, not every artifact's full JSON body; artifact filenames were also listed.",
+    "sources": [
+      {
+        "reference": "https://en.wikipedia.org/wiki/Bent_function",
+        "title": "Bent function (Rothaus): flat Walsh-Hadamard spectrum, maximum nonlinearity",
+        "authors": [
+          "O. S. Rothaus"
+        ],
+        "relationship": "Classical concept and sharpness witness (quadratic bent function); formalization and exact covering-radius conjunction are original here.",
+        "priority_evidence": "Bent functions introduced by Rothaus (1976); covering radius of RM(1,2t) is classical coding theory."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bent-covering-radius-rm1-exact.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/bent-covering-radius-rm1-exact.json --lean (Policy v7 image, Lean 4.36.0 + Mathlib; no dependency; six-kernel check of BentCovering.bent_covering_exact). Locally verified with Lean 4.36.0 --trust=0 + Mathlib.Tactic + Mathlib.Algebra.CharP.Two against a shape-exact stub of the pinned dot/eOfNat/E (E = ZMod 2) at the pinned Mathlib commit, exit 0, axioms propext/Classical.choice/Quot.sound only, no sorry/native_decide; the hosted isolated check runs the real pinned Statement.Verifier.Multilinear imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa43955052959E3708E3c3fdFD395f037Eb357539",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Hayakt, with Muse Spark. Bent functions and RM covering radius are classical (Rothaus); the Lean formalization is original."
+  },
+  "limitations": "(1) Even number of variables 2t only, in doubled-cube form (Fin t -> Bool) x (Fin t -> Bool); the odd-variable covering radius is a different value and is not claimed. (2) The verifier-dot identification is on Boolean coordinate lists (the RM(1,2t) codewords as restrictions of degree-one forms over GF(2^128)); no claim about non-Boolean WHIR points. (3) Distances are stated in doubled form 2*dist + 2^t <= 4^t to avoid division; for t >= 1 this is dist <= 2^(2t-1) - 2^(t-1). (4) Boolean (binary) affine code RM(1,2t): no claim about field-valued WHIR proximity over GF(2^128) beyond the Boolean degree-one subcode / linearity-testing frontier, and no list-decoding or correlated-agreement claim."
+}
