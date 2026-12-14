@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM witness rows exact: sizes 13/13/7/14/14/92, pc/fp head, rbc slots, JUMP inverse, KECCAK input/count segments, countReads append+sizes",
+  "claim": "Selected theorem WitnessRowExact.row_exact, over the pinned leanVM b813e679 definitions (formal/Statement/Prover/Witness.lean: LeanVM.Prover.rowIn, addrsIn, limbsIn, readIn; formal/Statement/LeanIsa.lean: LeanIsaInstruction, KeccakOutputCells.cellCount). Deterministic: no probability. The statement defines nothing.\n\nFor every address index memIdx, memory image img, pc, fp, count function c and bytecode count rbc:\n(1) limbsIn memIdx img a is the vector of the two limbs of the word readIn reads at a (zero word when the read fails), and it is #v[0,0] iff the read fails or reads a word whose limbs both vanish.\n(2) addrsIn memIdx img fp ins, the cells a step reads in count order, has length 1 for SET, 13 + outCells.cellCount for KECCAK (thirteen input cells then the output cells written: 14, 15 or 26 reads), and 3 for XOR, MUL, DEREF and JUMP; DEREF's addresses are exactly [fp*o1, (limbsIn at fp*o1)[0]*o2, fp*o3], the second read addressed by the first word's low limb.\n(3) rowIn memIdx img pc fp c rbc ins, the raw witness row, has size 13 (XOR), 13 (MUL), 7 (SET), 14 (DEREF), 14 (JUMP), 92 (KECCAK); every row starts pc, fp; the bytecode count rbc sits at index 12, 12, 6, 13, 11, 91 respectively.\n(4) JUMP's last two entries are the inverse witness for vc, the low limb at fp*oc: index 12 is vc^-1 (0 when vc = 0), index 13 is 1 if vc != 0 else 0, vc * inv = flag, and each of inv, flag vanishes iff vc = 0. So the row carries a total inverse witness whose product law is the jump condition. DEREF's second address vanishes iff the first word's low limb or o2 vanishes.\n(5) keccakInputIn at each of the thirteen input cells is exactly the word readIn reads at fp * keccakInputCellOffset for that cell (zero word on failure), and it is zero iff that read fails or reads the zero word. (6) countReads over a concatenation of address lists is exactly the two passes in sequence (the second pass starts from the first pass's counts and counters), and it appends exactly one count per address: the counts array grows by the address list's length and the counter array's size is preserved, for every address list and starting arrays.\n(7) The KECCAK row carries the read counts c j at indices 65 + j for every j < 26, between the two 25-lane segments and the index-91 rbc slot.\n\nNot claimed: that rowsOf/stepRows assemble these rows correctly over a run, that the rows satisfy the arithmetization constraints or bus flushes, the KECCAK row's lane segment entries, the individual count values countReads assigns (only the append composition and the two array sizes), or anything about the Rust prover. This is the exact layout of the computed row and read list themselves. Proof: case analysis on the instruction and on each read; array append entry lemmas for the KECCAK row's size, head, count segment and rbc slot; induction on the address list for countReads; the field inverse law for JUMP. No dependency. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No verified-ethereum record states the layout of rowIn or addrsIn. Title search over all 1388 PRs (463 open) finds no rowIn, addrsIn, limbsIn or keccakInputIn; body search finds rowIn only in merged #669, which proves the KECCAK row gives the 28 verifier bus pairs against flushesKeccak (bus conformance, not the row's size/entry census, and nothing about the other five opcodes, addrsIn, limbsIn or the JUMP inverse witness), and addrsIn, limbsIn, keccakInputIn in no PR body at all. Credited neighbours are different quantities: ve-committed-size-exact (#778) the committed-size floor from opcode counts, #1102 (open) countReads fabricating count 1 on unresolved reads, #1360 (open) opTableIdx dispatch, #1158/#1177 (open) stepsFrom/opCount. The exact census here (sizes, rbc slots, read lengths 14/15/26, inverse-witness product law) is stated nowhere there.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/669",
+      "relationship": "Merged: the KECCAK witness row gives all 28 verifier bus pairs against flushesKeccak. Bus conformance of one opcode's row; no size/entry census, no other opcode, no addrsIn/limbsIn/JUMP inverse law. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/778",
+      "relationship": "Merged (ve-committed-size-exact): committedSizeOf equals Execution.committedSize with exact floor. Column counts of the tables, not the rows' entries or read addresses. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1102",
+      "relationship": "Open: countReads invalid-read defect, unresolved reads fabricate count 1. The counter assignment, not the read-address list addrsIn or row layout. Not used."
+    }
+  ],
+  "research_direction": "Exact layout of leanVM's computed witness rows and read addresses",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Formalization of the pinned leanVM witness construction; novelty checked against all 1388 verified-ethereum PR titles, body search for rowIn/addrsIn/limbsIn/keccakInputIn, the 547 credited research-branch records, and the pinned LeanVM definitions. Search limits: GitHub search indexes PR titles/bodies, not every artifact body.",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Prover/Witness.lean",
+        "title": "leanVM witness construction: rowIn, addrsIn, limbsIn, keccakInputIn, pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The computed row and read-address functions, imported from the track's Policy v7 image.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanIsa.lean",
+        "title": "leanISA instruction set and Keccak cell layout, pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Instruction constructors, cellCount, stateOfCells and offsets the row layout is stated over.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-witness-row-read-exact.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanvm-witness-row-read-exact.json --lean (Policy v7 image, LeanVM@b813e679; no dependency; six-kernel check of WitnessRowExact.row_exact)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa43955052959E3708E3c3fdFD395f037Eb357539",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Hayakt, with Muse Spark. The witness construction (rowIn, addrsIn, limbsIn) and the leanISA model are leanEthereum's."
+  },
+  "limitations": "(1) Layout of the computed row/read list only: no claim that rowsOf assembles rows over a run, that rows satisfy table constraints or bus flushes (merged #669 covers KECCAK bus pairs), or that counts assigned by countReads are the specification's. (2) limbsIn vanishing is stated as read failure or both limbs zero, not as the read word being zero. (3) KECCAK row entries beyond size, pc, fp, the 65+j read-count segment and the index-91 rbc slot (operands, flags, lanes) are not characterized; countReads is characterized only by its two output array sizes, not the count values. (4) Nothing about the Rust prover's rows."
+}
