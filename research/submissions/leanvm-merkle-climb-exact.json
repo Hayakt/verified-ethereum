@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM guest Merkle climb exact: step indices halve, siblings in order, below-cap/cap split composes, leaf climb ends at root index 1 (formal)",
+  "claim": "Selected theorem MerkleClimbExact.climb_exact, over the pinned leanVM b813e679 definition LeanVM.Guest.Prover.climbSteps (Statement/LeanVmGuestProver.lean), the climb levelHints runs for each distinct WHIR opening position from tree index 2^depth+leafIndex. Deterministic: no probability. The statement defines nothing. For every start index, node, sibling path, depth d and position pos<2^d, with no further hypotheses: (1) the climb has one step per sibling, its step indices are index/2^i in order, and its steps' siblings are the path itself in order. (2) One step records (index,node,sibling), hashes node-before-sibling at even index and sibling-before-node at odd index, and recurses at index/2. (3) The climb splits at any point of the path: climbing p++q equals climbing p and then climbing q from index/2^p.length and the intermediate root, steps concatenated -- the exact below-cap/cap decomposition levelHints emits as merkle_children plus cap nodes. (4) The final index and root are the left fold of that step over the path. (5) At a leaf, index=2^d+pos with d siblings, step i sits at tree index 2^(d-i)+pos/2^i with parity equal to bit i of pos, and the climb ends at root index 1, the slot levelHints writes the root into.",
+  "novelty": "No verified-ethereum record states the climbSteps law. GitHub PR search over all states finds climbSteps and openedPositions in no PR title or body, and levelHints in none; merkleHints appears only in merged #601 (Rust merkle_hints equals the imported merkleHints as a whole, no internal climb law), merged #263 (abstract emission schedules and cap-slot order-independence for arbitrary opening effects) and open #715 (caps envelope). Open #1416 covers the sibling functions capDepthOf and pathTie only, explicitly not the climb. The credited research-branch records mentioning climbSteps are #601/#263 above, which use it inside merkleHints and state no step-index, sibling-order, split-composition or root-index law. The pinned LeanVM sources contain no theorem about climbSteps.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/601",
+      "relationship": "Merged: Rust aggregator merkle_hints equals imported merkleHints whole, plus capDepthOf. Uses climbSteps only as part of merkleHints; states no climb step/split/root law. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/263",
+      "relationship": "Merged: two abstract hint emission schedules agree and cap slots are order-independent iff writers agree, for arbitrary opening effects. No pinned climbSteps index, parity or composition law. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1416",
+      "relationship": "Open: exact capDepthOf closed form and pathTie classification, the level geometry beside the climb. Does not state climbSteps steps, split or root. Not used."
+    }
+  ],
+  "research_direction": "Exact Merkle opening climb of the leanVM recursive-aggregation guest prover",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Formalization of the pinned leanVM guest prover Merkle climb; novelty checked against GitHub PR search (all states) for climbSteps/openedPositions/levelHints/merkleHints/capDepthOf/pathTie, the credited research-branch records, and the pinned LeanVM definitions (no theorem about climbSteps). Search limits: GitHub search indexes PR titles/bodies, not every artifact body.",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanVmGuestProver.lean",
+        "title": "The guest's prover, from a node's statement and witness (climbSteps, levelHints, merkleHints)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines climbSteps and its use in levelHints at the pinned revision.",
+        "priority_evidence": "Pinned LeanVM revision b813e6792f81be77b6b6bef8baae539a0426fe48 named in the track policy."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-merkle-climb-exact.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanvm-merkle-climb-exact.json --lean (Policy v7 image, LeanVM@b813e679; no dependency; six-kernel check of MerkleClimbExact.climb_exact)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa43955052959E3708E3c3fdFD395f037Eb357539",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Hayakt, with Muse Spark. The guest prover (climbSteps, levelHints) and the leanVM model are leanEthereum's."
+  },
+  "limitations": "(1) The climb function only: no claim that levelHints' cap array writes, active flags or distinct-position selection are correct, that any opening's path actually authenticates against a committed root, or about the Rust aggregator (merged #601 covers Rust equality). (2) Keccak-256 is the pinned definition; no collision or preimage claim. (3) The leaf specialization assumes pos<2^d and exactly d siblings, as levelHints constructs; the general laws need no hypotheses."
+}
